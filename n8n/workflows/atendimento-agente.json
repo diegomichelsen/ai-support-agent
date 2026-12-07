@@ -1,0 +1,267 @@
+{
+  "id": "supAtendimento1",
+  "name": "Atendimento · agente com transbordo",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "7dfa45fe-50bd-52d7-9c8b-9b26f1cacaa7",
+      "name": "Sobre",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ],
+      "parameters": {
+        "content": "## Agente de atendimento com transbordo\nCanal → agente (guardrails, RAG com citação, ferramentas da API bancária com confirmação e idempotência) → resposta no canal ou fila humana com resumo, motivo e dados coletados.\n\n**Como ver rodando:** clique em *Execute workflow* (simulação dos 8 clientes) ou use o botão ▶ Executar do painel em http://localhost:8000 — cada mensagem vira uma execução na aba *Executions*.",
+        "width": 1180,
+        "height": 220
+      }
+    },
+    {
+      "id": "64786078-9a9a-5c58-92aa-497e48340ea0",
+      "name": "Canais",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -60
+      ],
+      "parameters": {
+        "content": "### Entrada\nEm produção: WhatsApp Business (Meta), chat do app/site e Instagram apontam para este webhook.",
+        "width": 400,
+        "height": 520,
+        "color": 7
+      }
+    },
+    {
+      "id": "8a6ae5b1-9673-5694-aa85-0a0d28f6464e",
+      "name": "Canal · nova mensagem",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        120
+      ],
+      "webhookId": "79a85b5f-4bb1-5b4d-a06e-7c3e885d49f6",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atendimento",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "31a3ff98-7612-57bf-a331-7297e75c8780",
+      "name": "Executar simulação (8 clientes)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        320
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b7aad78d-d9ba-5b43-9b45-95917f54fee5",
+      "name": "Disparar clientes fictícios",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -160,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/simulador/disparar",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ reiniciar: true }) }}"
+      }
+    },
+    {
+      "id": "575d20f5-bcd0-599f-aba9-d54b5823decb",
+      "name": "1. Agente (guardrails + RAG + ferramentas)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -120,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agente/mensagem",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      }
+    },
+    {
+      "id": "14567c06-38c8-5b25-85ac-49c40ccfebc7",
+      "name": "Transbordo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0485bc62-7b0e-5ad8-8df3-4c5dbbf7bd4a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "transbordo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ad4f391f-3996-5632-a638-87b67a36165d",
+      "name": "2. Fila humana + alerta (prioridade)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        -20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/transbordo/fila",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ conversa_id: $json.conversa_id }) }}"
+      }
+    },
+    {
+      "id": "03482fe3-43ea-5b91-ad04-759cda17af0a",
+      "name": "3. Responder no canal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/canal/enviar",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('1. Agente (guardrails + RAG + ferramentas)').item.json) }}"
+      }
+    },
+    {
+      "id": "726f4098-5410-5d7f-ab86-51216a39d50f",
+      "name": "Decisão",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        340
+      ],
+      "parameters": {
+        "content": "### Transbordo\nO agente transborda quando o cliente pede, falha 2 vezes, o sentimento é negativo, o tema é sensível (fraude/contestação, prioridade alta) ou está fora do escopo / com baixa confiança.",
+        "width": 520,
+        "height": 150,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Canal · nova mensagem": {
+      "main": [
+        [
+          {
+            "node": "1. Agente (guardrails + RAG + ferramentas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar simulação (8 clientes)": {
+      "main": [
+        [
+          {
+            "node": "Disparar clientes fictícios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Agente (guardrails + RAG + ferramentas)": {
+      "main": [
+        [
+          {
+            "node": "Transbordo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transbordo?": {
+      "main": [
+        [
+          {
+            "node": "2. Fila humana + alerta (prioridade)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3. Responder no canal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Fila humana + alerta (prioridade)": {
+      "main": [
+        [
+          {
+            "node": "3. Responder no canal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}
