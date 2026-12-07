@@ -1,0 +1,164 @@
+{
+  "id": "supMonitorFila1",
+  "name": "Atendimento · monitor da fila humana",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "7dfa45fe-50bd-52d7-9c8b-9b26f1cacaa7",
+      "name": "Sobre",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -240
+      ],
+      "parameters": {
+        "content": "## Monitor da fila humana\nA cada 5 min: alerta (Slack) para transbordo esperando além do SLA da prioridade (alta 2 min · média 5-10 min · normal 15-30 min).",
+        "width": 760,
+        "height": 170
+      }
+    },
+    {
+      "id": "62347f07-f181-5886-ad3b-d86bee5d1214",
+      "name": "A cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4f068f94-ec85-5aec-8ee4-ac3abebc295f",
+      "name": "Verificar SLA da fila",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://api:8000/transbordo/sla",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "d053bfc0-08e7-58a9-9fd5-5c3d7bf67f46",
+      "name": "Fora do SLA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae8980f0-58e9-5897-a93f-c338f1024eed",
+              "leftValue": "={{ $json.alertas_novos.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7bb13581-4227-59e3-9c9e-acc3d454ec27",
+      "name": "Alerta enviado (Slack)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        740,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "76f29d51-bdce-5102-a8c3-ff73368c85ff",
+      "name": "Fila em dia",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        740,
+        100
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "A cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Verificar SLA da fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar SLA da fila": {
+      "main": [
+        [
+          {
+            "node": "Fora do SLA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fora do SLA?": {
+      "main": [
+        [
+          {
+            "node": "Alerta enviado (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila em dia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

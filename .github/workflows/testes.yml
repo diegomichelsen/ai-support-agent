@@ -1,0 +1,37 @@
+# Lint + testes + avaliação do agente a cada push e pull request (gate antes do merge).
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    env:
+      MODO_IA: simulado   # CI determinístico, sem custo e sem credenciais
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt ruff
+
+      - name: Lint (ruff)
+        run: ruff check src tests scripts
+
+      - name: Testes
+        run: pytest
+
+      - name: Avaliação automática (resolução, transbordo, alucinação, guardrails)
+        run: python -m src.avaliacao --gate
+
+      - name: Dados e workflows do n8n em dia com os geradores
+        run: |
+          python -m src.gerar_dados && python scripts/gerar_workflows.py
+          git diff --exit-code data n8n/workflows

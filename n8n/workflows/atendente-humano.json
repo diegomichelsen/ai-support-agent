@@ -1,0 +1,173 @@
+{
+  "id": "supHumano000001",
+  "name": "Atendimento · atendente humano",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "7dfa45fe-50bd-52d7-9c8b-9b26f1cacaa7",
+      "name": "Sobre",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "content": "## Atendente humano\nO atendente assume a conversa já com resumo, motivo e dados coletados, responde e pode executar ações de back-office (bloqueio de cartão, estorno). Ao encerrar, registra o CSAT.",
+        "width": 820,
+        "height": 180
+      }
+    },
+    {
+      "id": "c486dfbb-f2bd-5081-b791-7af1951a95bc",
+      "name": "Ação do atendente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c9319e9f-e560-5af6-9eff-349615e12e9d",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "humano",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "53b56481-1345-57d9-9ac5-0ade30b9c76b",
+      "name": "Aplicar ação (assumir/responder/encerrar)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/humano/acao",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      }
+    },
+    {
+      "id": "e2915c77-92ff-5c9f-bf5d-37cadfe9cf29",
+      "name": "Encerrou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78d72d8e-c07d-5df9-9b60-8163d53ec9ea",
+              "leftValue": "={{ $('Ação do atendente').item.json.body.tipo }}",
+              "rightValue": "encerrar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1f2fff83-b9d5-5016-a453-c9a663aca400",
+      "name": "Pesquisa CSAT registrada",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f25f99a4-775d-5da0-aae5-470294744125",
+      "name": "Responder no canal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/canal/enviar",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ respostas: [$('Ação do atendente').item.json.body.texto].filter(Boolean) }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Ação do atendente": {
+      "main": [
+        [
+          {
+            "node": "Aplicar ação (assumir/responder/encerrar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar ação (assumir/responder/encerrar)": {
+      "main": [
+        [
+          {
+            "node": "Encerrou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encerrou?": {
+      "main": [
+        [
+          {
+            "node": "Pesquisa CSAT registrada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder no canal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

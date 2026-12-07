@@ -1,0 +1,72 @@
+# Sobe a stack completa: API do agente (+ API bancária fictícia) + n8n com os 3 workflows importados e publicados.
+#   docker compose up --build   → painel em http://localhost:8000 · n8n em http://localhost:5678
+services:
+  api:
+    build: .
+    container_name: atendimento-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env               # opcional: ANTHROPIC_API_KEY, SLACK_WEBHOOK_URL (veja .env.example)
+        required: false
+    environment:
+      - AMBIENTE=docker
+      - N8N_WEBHOOK_BASE=http://n8n:5678/webhook
+      - DEMO_ATRASO_MS=${DEMO_ATRASO_MS:-2000}   # pausa entre mensagens para dar tempo de ler a conversa (0 = sem pausa)
+    volumes:
+      - ./data:/app/data         # clientes, políticas (RAG), cenários e casos de avaliação
+      - ./docs:/app/docs         # painel
+      - ./output:/app/output
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Importa e publica os workflows de n8n/workflows a cada subida (sobrescreve os de mesmo id).
+  n8n-import:
+    image: n8nio/n8n:stable
+    container_name: atendimento-n8n-import
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - >
+        n8n import:workflow --separate --input=/workflows &&
+        n8n publish:workflow --id=supAtendimento1 &&
+        n8n publish:workflow --id=supHumano000001 &&
+        n8n publish:workflow --id=supMonitorFila1
+    environment:
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+  n8n:
+    image: n8nio/n8n:stable
+    container_name: atendimento-n8n
+    ports:
+      - "127.0.0.1:5678:5678"    # exposto apenas na sua máquina
+    environment:
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_LISTEN_ADDRESS=0.0.0.0
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      api:
+        condition: service_healthy
+      n8n-import:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
