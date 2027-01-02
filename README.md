@@ -104,6 +104,7 @@ O painel fica em `docs/index.html` e funciona offline, sem chave de API. Para su
 | [Regras e guardrails](docs/regras-e-guardrails.md) | regras de negócio, proteções e critérios da avaliação |
 | [Operação](docs/operacao.md) | instalação, n8n, configuração, publicação e caminho até a produção |
 | [Contexto](docs/contexto.md) | o problema em detalhe e a visão geral (PT e EN) |
+| [Segurança](SECURITY.md) | como avisar uma falha e o que protege o projeto |
 | [Como contribuir](CONTRIBUTING.md) | ambiente, verificações e padrão de commits |
 | [Changelog](CHANGELOG.md) | histórico de mudanças |
 

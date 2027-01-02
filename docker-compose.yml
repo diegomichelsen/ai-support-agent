@@ -6,6 +6,8 @@ services:
     container_name: atendimento-api
     ports:
       - "127.0.0.1:8000:8000"
+    security_opt:
+      - no-new-privileges:true   # o processo não consegue voltar a ser root
     env_file:
       - path: .env               # opcional: ANTHROPIC_API_KEY, SLACK_WEBHOOK_URL (veja .env.example)
         required: false

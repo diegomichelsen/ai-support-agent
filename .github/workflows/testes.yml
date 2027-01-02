@@ -15,9 +15,9 @@ jobs:
     env:
       MODO_IA: simulado   # CI determinístico, sem custo e sem credenciais
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -43,10 +43,26 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Imagem Docker sobe e responde em /health
         run: |
           docker compose up --build --wait --wait-timeout 120 api || { docker compose logs api; exit 1; }
           curl -fsS http://localhost:8000/health
           curl -fsS -o /dev/null http://localhost:8000/painel/
+
+      - name: API sem root e com escrita em output/ e docs/
+        run: |
+          uid="$(docker compose exec -T api stat -c %u /proc/1)"
+          echo "uid da API: $uid"
+          test "$uid" != "0"
+          docker compose exec -T -u "$uid" api sh -c 'touch output/.ok docs/.ok && rm output/.ok docs/.ok'
+
+  # Verificação única exigida pela regra da main (.github/rulesets/main.json).
+  aprovado:
+    if: always()
+    needs: [testes, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Todas as verificações passaram?
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
