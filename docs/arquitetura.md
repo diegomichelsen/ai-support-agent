@@ -62,7 +62,7 @@ flowchart LR
 ├── scripts/                # gerar_workflows.py · gravar_gif.py · gravar_gif.sh · notas_release.py
 ├── output/                 # gerado em runtime: atendimentos.xlsx, auditoria.jsonl, execucao.log
 ├── docker-compose.yml      # API + n8n (importa e publica os workflows sozinho)
-└── .github/workflows/      # testes.yml (push/PR) · atendimento.yml (diário e a cada merge) · release.yml (tags)
+└── .github/workflows/      # testes.yml (push/PR) · atendimento.yml (diário e a cada merge) · release.yml (versão nova)
 ```
 
 ## Qualidade e confiabilidade
