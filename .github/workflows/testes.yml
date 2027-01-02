@@ -6,6 +6,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   testes:
     runs-on: ubuntu-latest
@@ -36,3 +39,14 @@ jobs:
         run: |
           python -m src.gerar_dados && python scripts/gerar_workflows.py
           git diff --exit-code data n8n/workflows
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Imagem Docker sobe e responde em /health
+        run: |
+          docker compose up --build --wait --wait-timeout 120 api || { docker compose logs api; exit 1; }
+          curl -fsS http://localhost:8000/health
+          curl -fsS -o /dev/null http://localhost:8000/painel/

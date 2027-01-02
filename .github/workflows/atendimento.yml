@@ -1,13 +1,16 @@
-# Simulação diária: testes e avaliação (gate) → 8 clientes em paralelo → publica o painel (GitHub Pages main:/docs).
+# Todo dia e a cada merge: testes e avaliação (gate) → 8 clientes em paralelo → publica o painel no GitHub Pages.
+# O resultado vai direto para o Pages: nada é gravado na main.
 name: Agente de atendimento
 
 on:
   schedule:
     - cron: "0 11 * * *"   # 11:00 UTC = 08:00 em Brasília
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: atendimento
@@ -20,7 +23,7 @@ jobs:
       AMBIENTE: github-actions
       MODO_IA: simulado                                     # troque por "auto" para usar o Claude com o segredo abaixo
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # opcional
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}   # opcional: sem o segredo o alerta é simulado
+      SLACK_WEBHOOK_URL: ${{ github.event_name != 'push' && secrets.SLACK_WEBHOOK_URL || '' }}   # opcional: sem o segredo o alerta é simulado; merge não alerta
     steps:
       - uses: actions/checkout@v4
 
@@ -51,9 +54,34 @@ jobs:
             output/auditoria.jsonl
             output/execucao.log
 
-      - name: Atualizar painel
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/resultado.json docs/index.html
-          git diff --cached --quiet || (git commit -m "chore: resultado do agente de atendimento diário" && git push)
+      - name: Preparar o painel
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  publicar:
+    needs: atendimento
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v5
+
+  # O GitHub desliga agendamentos após 60 dias sem atividade no repositório; reativar o workflow zera essa contagem.
+  manter-agendamento:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Manter o agendamento ativo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/atendimento.yml/enable"
