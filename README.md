@@ -89,7 +89,7 @@ Camadas, arquivos e decisões de qualidade em [docs/arquitetura.md](docs/arquite
 git clone https://github.com/diegomichelsen/ai-support-agent.git
 cd ai-support-agent
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m src.atendimento   # simulação, avaliação e painel
 pytest                      # testes
 ```
@@ -103,6 +103,9 @@ O painel fica em `docs/index.html` e funciona offline, sem chave de API. Para su
 | [Arquitetura](docs/arquitetura.md) | camadas, estrutura do repositório, qualidade e confiabilidade |
 | [Regras e guardrails](docs/regras-e-guardrails.md) | regras de negócio, proteções e critérios da avaliação |
 | [Operação](docs/operacao.md) | instalação, n8n, configuração, publicação e caminho até a produção |
+| [Contexto](docs/contexto.md) | o problema em detalhe e a visão geral (PT e EN) |
+| [Como contribuir](CONTRIBUTING.md) | ambiente, verificações e padrão de commits |
+| [Changelog](CHANGELOG.md) | histórico de mudanças |
 
 ## 🗺️ Roadmap
 
