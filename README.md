@@ -1,30 +1,38 @@
-# AI Support Agent
+# 🤖 Agente de atendimento com transbordo para humano
 
 **Agente de atendimento bancário com IA que resolve o que é seguro e entrega o resto para um humano, já com o resumo.**
 
-[![CI](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml)
-[![Execução diária](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml/badge.svg?branch=main)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-[![Licença MIT](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
+[![Agente de atendimento](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml)
+[![Testes](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-44%20passando-brightgreen)
+![Avaliação](https://img.shields.io/badge/avaliação-30%2F30%20casos-brightgreen)
+![n8n](https://img.shields.io/badge/n8n-orquestração-EA4B71?logo=n8n&logoColor=white)
+![Licença](https://img.shields.io/badge/licença-MIT-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-D97757?logo=claude&logoColor=white)
+![RAG](https://img.shields.io/badge/RAG-0F766E)
+![Humano no circuito](https://img.shields.io/badge/Humano%20no%20circuito-5A4FCF)
 
-**[Demo ao vivo](https://diegomichelsen.github.io/ai-support-agent/)** · [Arquitetura](docs/arquitetura.md) · [Regras e guardrails](docs/regras-e-guardrails.md) · [Operação](docs/operacao.md)
+👉 **[Demo ao vivo](https://diegomichelsen.github.io/ai-support-agent/)** · [Arquitetura](docs/arquitetura.md) · [Regras e guardrails](docs/regras-e-guardrails.md) · [Operação](docs/operacao.md)
 
 ![Demonstração: 8 clientes em paralelo, raciocínio e ferramentas do agente, transbordo para humano e métricas](docs/demo.gif)
 
 > **EN** · Banking support agent: tool use with explicit confirmation, RAG with cited sources, code-level guardrails and human handoff, orchestrated by n8n and evaluated in CI. All demo data is fictional.
 
-## Problema
+## 🔎 Problema
 
 Centrais de atendimento recebem pedidos repetitivos (saldo, extrato, status de TED) misturados com casos que precisam de gente, como fraude e contestação. Um bot de árvore de decisão frustra o cliente; um LLM solto pode inventar uma tarifa ou executar uma operação sem confirmação.
 
-## Solução
+## 💡 Solução
 
 - **Ferramentas com controle:** saque e depósito só rodam com autenticação, confirmação do cliente e limite de valor.
 - **Respostas com fonte:** dúvidas de política usam RAG com citação; sem resposta na base, o agente recusa.
 - **Transbordo com contexto:** o humano recebe resumo, motivo, prioridade e SLA.
 - **Regras no código, não no prompt:** valem igual no modo determinístico e com o Claude.
 
-## Resultados
+## 📊 Resultados
 
 Simulação com 8 clientes fictícios em paralelo, no modo determinístico:
 
@@ -51,7 +59,7 @@ Simulação com 8 clientes fictícios em paralelo, no modo determinístico:
 
 </details>
 
-## Arquitetura
+## 🏗️ Arquitetura
 
 ```mermaid
 flowchart LR
@@ -75,7 +83,7 @@ flowchart LR
 
 Camadas, arquivos e decisões de qualidade em [docs/arquitetura.md](docs/arquitetura.md).
 
-## Como rodar
+## 🚀 Como rodar
 
 ```bash
 git clone https://github.com/diegomichelsen/ai-support-agent.git
@@ -88,7 +96,7 @@ pytest                      # testes
 
 O painel fica em `docs/index.html` e funciona offline, sem chave de API. Para subir a API com o n8n, use `docker compose up --build`. Variáveis, uso com o Claude e publicação em [docs/operacao.md](docs/operacao.md).
 
-## Documentação
+## 📚 Documentação
 
 | Documento | Conteúdo |
 |---|---|
@@ -96,7 +104,7 @@ O painel fica em `docs/index.html` e funciona offline, sem chave de API. Para su
 | [Regras e guardrails](docs/regras-e-guardrails.md) | regras de negócio, proteções e critérios da avaliação |
 | [Operação](docs/operacao.md) | instalação, n8n, configuração, publicação e caminho até a produção |
 
-## Roadmap
+## 🗺️ Roadmap
 
 - [x] Ferramentas da API bancária com confirmação, alçada e idempotência
 - [x] RAG com citação e recusa
@@ -108,7 +116,7 @@ O painel fica em `docs/index.html` e funciona offline, sem chave de API. Para su
 - [ ] Canal WhatsApp Business real no workflow do n8n
 - [ ] Embeddings + reranker no RAG
 
-## Licença e autor
+## 👤 Licença e autor
 
 Distribuído sob a licença [MIT](LICENSE). Clientes, CPFs, contas e políticas são fictícios.
 
