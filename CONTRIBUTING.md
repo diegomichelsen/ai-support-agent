@@ -55,7 +55,7 @@ uv pip compile --universal --python-version 3.10 --upgrade requirements-dev.in -
 ## Publicar uma versão
 
 1. Em um pull request, atualize `VERSAO` em `src/config.py` e mova os itens de **Não lançado** para `## [X.Y.Z] - AAAA-MM-DD` no CHANGELOG.
-2. Depois do merge, crie a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. O GitHub Actions confere a versão e cria a release com essas notas.
+2. Faça o merge. O GitHub Actions cria a tag e a release `vX.Y.Z` com essas notas.
 
 ## Segurança e dados
 

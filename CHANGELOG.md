@@ -13,7 +13,7 @@ Mudanças relevantes deste projeto. O formato segue o [Keep a Changelog](https:/
 - Avaliação automática com 30 casos no CI, três workflows do n8n e painel no GitHub Pages (2026-12-07).
 - Documentação em `docs/`: arquitetura, regras e guardrails, operação e contexto (2027-01-02).
 - Guia de contribuição e este changelog (2027-01-02).
-- Release automática a partir de tags e teste da imagem Docker no CI (2027-01-02).
+- Release automática quando a versão muda e teste da imagem Docker no CI (2027-01-02).
 
 ### Alterado
 
