@@ -2361,7 +2361,7 @@ return {"resposta": ..., "fontes": [achados[0]["citacao"]]}
 for uso in tool_uses:
     executor.executar(conversa, uso.name, uso.input, contador)  # mesmas regras
 # sem ANTHROPIC_API_KEY → cérebro determinístico (demo e CI sem custo)`]];
-function codigo(){$('#view').innerHTML=`<div class="hero"><h2>O código por trás</h2><p>Python 3.10+, FastAPI e n8n. As regras de segurança ficam no código, não no prompt: valem para o modo determinístico e para o Claude.</p></div>
+function codigo(){$('#view').innerHTML=`<div class="hero"><h2>O código por trás</h2><p>Python 3.11+, FastAPI e n8n. As regras de segurança ficam no código, não no prompt: valem para o modo determinístico e para o Claude.</p></div>
  <div class="g2">${CODIGO.map(([t,a,c])=>`<div class="box"><div class="gate"><h4>${t}</h4><code>${a}</code></div><pre class="code">${esc(c)}</pre></div>`).join('')}</div>
  <div class="box" style="margin-top:12px"><h4>Arquitetura</h4><p style="margin:0;font-size:13px">Canal (WhatsApp/chat) → webhook do <b>n8n</b> → <code>/agente/mensagem</code> (guardrails → agente → ferramentas da API bancária fictícia) → resposta no canal, ou <code>/transbordo/fila</code> com resumo, motivo e dados coletados → atendente humano (<code>/webhook/humano</code>) → CSAT. Monitor do n8n alerta transbordo fora do SLA.</p></div>`}
 

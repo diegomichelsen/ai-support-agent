@@ -4,7 +4,7 @@
 
 [![Agente de atendimento](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml)
 [![Testes](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Testes](https://img.shields.io/badge/testes-47%20passando-brightgreen)
 ![Avaliação](https://img.shields.io/badge/avaliação-30%2F30%20casos-brightgreen)
 ![n8n](https://img.shields.io/badge/n8n-orquestração-EA4B71?logo=n8n&logoColor=white)
