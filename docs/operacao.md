@@ -56,9 +56,9 @@ Com `ANTHROPIC_API_KEY` no `.env` (ou `ant auth login`), o agente usa o Claude (
 
 ## Publicação
 
-1. **Settings → Pages**: Source *Deploy from a branch*, branch `main`, pasta `/docs`.
-2. **Settings → Actions → General**: *Workflow permissions* em **Read and write**.
-3. **Actions → Agente de atendimento → Run workflow** (depois roda todo dia às 08:00 de Brasília).
+1. **Settings → Pages**: Source **GitHub Actions**.
+2. **Actions → Agente de atendimento → Run workflow** (depois roda a cada merge na `main` e todo dia às 08:00 de Brasília).
+3. O resultado do dia vai direto para o painel publicado. Os arquivos em `docs/` são o retrato usado offline e no Docker.
 4. Opcional: segredos `SLACK_WEBHOOK_URL` e `ANTHROPIC_API_KEY` (e `MODO_IA: auto` no workflow).
 
 ## Do demo à produção

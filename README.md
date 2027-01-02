@@ -5,7 +5,7 @@
 [![Agente de atendimento](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/atendimento.yml)
 [![Testes](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml/badge.svg)](https://github.com/diegomichelsen/ai-support-agent/actions/workflows/testes.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-44%20passando-brightgreen)
+![Testes](https://img.shields.io/badge/testes-47%20passando-brightgreen)
 ![Avaliação](https://img.shields.io/badge/avaliação-30%2F30%20casos-brightgreen)
 ![n8n](https://img.shields.io/badge/n8n-orquestração-EA4B71?logo=n8n&logoColor=white)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
@@ -41,7 +41,7 @@ Simulação com 8 clientes fictícios em paralelo, no modo determinístico:
 | Resolução automática | **62,5%** (5 de 8 conversas) |
 | Avaliação automática | **30 de 30 casos**, com 0% de alucinação |
 | Operações duplicadas | **0** em 4 escritas |
-| Testes automatizados | **44** |
+| Testes automatizados | **47** |
 
 <details>
 <summary>Ver os 8 cenários</summary>

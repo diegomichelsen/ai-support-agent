@@ -1,0 +1,23 @@
+# Tag vX.Y.Z → confere a versão do código → cria a release com as notas do CHANGELOG.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir versão e extrair as notas
+        run: python3 scripts/notas_release.py "$GITHUB_REF_NAME" > notas.md
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notas.md

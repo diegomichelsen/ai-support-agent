@@ -55,20 +55,20 @@ flowchart LR
 │   ├── observabilidade.py  # Execucao (ms por etapa), log estruturado, alerta Slack
 │   ├── config.py           # Config 12-factor
 │   └── api/main.py         # FastAPI: /banco/*, endpoints do n8n, simulador e painel
-├── tests/test_atendimento.py
+├── tests/                  # test_atendimento.py · test_release.py
 ├── data/                   # clientes.json, base_conhecimento/*.md, cenarios.json, avaliacao.json
 ├── n8n/workflows/          # atendimento-agente, atendente-humano, monitor-fila (gerados por scripts/gerar_workflows.py)
 ├── docs/                   # GitHub Pages: index.html (painel) · resultado.json · demo.gif
-├── scripts/                # gerar_workflows.py · gravar_gif.py · gravar_gif.sh
+├── scripts/                # gerar_workflows.py · gravar_gif.py · gravar_gif.sh · notas_release.py
 ├── output/                 # gerado em runtime: atendimentos.xlsx, auditoria.jsonl, execucao.log
 ├── docker-compose.yml      # API + n8n (importa e publica os workflows sozinho)
-└── .github/workflows/      # testes.yml (push/PR) · atendimento.yml (diário)
+└── .github/workflows/      # testes.yml (push/PR) · atendimento.yml (diário e a cada merge) · release.yml (tags)
 ```
 
 ## Qualidade e confiabilidade
 
-- **44 testes** (`pytest`): idempotência e limites do banco, RAG (citação, recusa, frase inventada), intenções e sentimento, injeção, mascaramento, limite de passos, executor (autenticação e confirmação), cada motivo de transbordo, pacote do humano, reenvio de mensagem, humano assumindo, os 8 cenários em paralelo, gate da avaliação, painel embutido e a API (idempotência HTTP e fluxo do n8n).
-- **CI antes de tudo**: lint (ruff), testes, avaliação e checagem de que dados e workflows do n8n batem com os geradores, a cada push e PR. O job diário só publica se o gate passar.
+- **47 testes** (`pytest`): idempotência e limites do banco, RAG (citação, recusa, frase inventada), intenções e sentimento, injeção, mascaramento, limite de passos, executor (autenticação e confirmação), cada motivo de transbordo, pacote do humano, reenvio de mensagem, humano assumindo, os 8 cenários em paralelo, gate da avaliação, painel embutido, a API (idempotência HTTP e fluxo do n8n) e as notas de versão.
+- **CI antes de tudo**: lint (ruff), testes, avaliação e checagem de que dados e workflows do n8n batem com os geradores, a cada push e PR, além de subir a imagem Docker e conferir `/health`. O painel só é publicado se o gate passar, direto no GitHub Pages, sem gravar na `main`.
 - **Validação de entrada**: cenário sem campos obrigatórios é descartado e logado; API rejeita escrita sem `Idempotency-Key` e valor ≤ 0.
 - **Reprodutível**: dados com seed fixa e cérebro determinístico; o mesmo texto sempre gera a mesma decisão.
 - **Sem credenciais no código**: tudo por variável de ambiente; segredos só via `secrets.*` no Actions.
