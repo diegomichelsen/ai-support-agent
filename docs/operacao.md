@@ -8,7 +8,7 @@
 git clone https://github.com/diegomichelsen/ai-support-agent.git
 cd ai-support-agent
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m src.gerar_dados          # opcional: os dados já estão em data/
 python -m src.atendimento          # simulação + avaliação + painel
 python -m src.avaliacao --gate     # só a avaliação
